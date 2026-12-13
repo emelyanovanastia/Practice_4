@@ -1,21 +1,38 @@
+using ChatApp.Data;
 using ChatApp.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace ChatApp.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
 
-        public HomeController(ILogger<HomeController> logger)
+        private readonly AppDbContext _db;
+
+        public HomeController(AppDbContext db)
         {
-            _logger = logger;
+            _db = db;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return View(new List<MessageModel>());
+            }
+
+            var messages = await _db.Messages
+                .AsNoTracking()
+                .ToListAsync();
+
+            messages = messages
+                .OrderBy(m => DateTime.ParseExact(m.Date, "dd.MM.yyyy HH:mm:ss", CultureInfo.InvariantCulture))
+                .ToList();
+
+            return View(messages);
         }
 
         public IActionResult Privacy()

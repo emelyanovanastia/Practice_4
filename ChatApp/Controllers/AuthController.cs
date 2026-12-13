@@ -19,7 +19,11 @@ namespace ChatApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Index(string username)
         {
+            if (string.IsNullOrWhiteSpace(username))
+                return BadRequest("Введите имя");
+
             var role = username == "admin" ? "admin" : "user";
+            
             await Authenticate(username, role);
 
             return Ok(new { role });

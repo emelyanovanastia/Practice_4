@@ -46,7 +46,7 @@ namespace ChatApp.Hubs
             {
                 Id = Guid.NewGuid(),
                 Message = message.Trim(),
-                Date = DateTime.UtcNow,
+                Date = DateTime.UtcNow.ToString("dd.MM.yyyy HH:mm:ss"),
                 User = Context.User?.Identity?.Name
             };
 

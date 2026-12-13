@@ -1,29 +1,53 @@
-﻿@{
+﻿@model List<ChatApp.Models.MessageModel>
+
+@{
     ViewData["Title"] = "Home Page";
 }
 
-<form action="" method="post">
-    <div class="mb-3">
-        <input type="text" class="form-control" name="username" id="username"/>
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <h3>Авторизация</h3>
+    <form method="post" class="mb-3">
+        <div class="mb-3">
+            <input type="text" class="form-control" name="username" id="username" required />
+        </div>
+        <button class="btn btn-primary" id="authBtn">Войти</button>
+    </form>
+}
+else
+{
+    <p>Пользователь: @User.Identity.Name</p>
+    <form method="post" class="mb-3">
+        <div class="mb-3">
+            <input type="text" class="form-control" name="message" id="message" />
+        </div>
+        <button class="btn btn-primary" id="sendBtn">Отправить</button>
+    </form>
+
+    <div id="messages">
+        @foreach (var item in Model)
+        {
+            <p id="@item.Id">
+                @item.Date @item.User
+                <br />
+                @item.Message
+                @if (User.IsInRole("admin"))
+                {
+                    <br />
+                    <a href="#" data-id="@item.Id" class="remove">Удалить</a>
+                }
+            </p>
+        }
     </div>
-    <buttom class="btn btn-primary" id="authBtn">Войти</buttom>
-</form>
+}
 
-<form action="" method="post">
-    <div class="mb-3">
-        <input type="text" class="form-control" name="message" id="message"/>
-    </div>
-    <buttom class="btn btn-primary" id="sendBtn">Отправить</buttom>
-</form>
-
-<div id="messages">
-
-</div>
 
 <script>
 
 
-    var userInfo;
+   var userInfo = {
+        role: '@(User.IsInRole("admin") ? "admin" : "user")'
+    };
 
 
 const hubConnection = new signalR.HubConnectionBuilder()
@@ -35,24 +59,27 @@ const hubConnection = new signalR.HubConnectionBuilder()
 
         const username = $("#username").val();
 
-        $.post('/auth', {username}, async function(data) {
-            userInfo = data;
+        $.post('/auth', { username }, function (data) {
 
-            if (hubConnection.state == signalR.HubConnectionState.Connected) {
-                await hubConnection.stop();
-            }
-
-             hubConnection.start();
+            location.reload();
 
         });
-        
     });
 
-    $("#sendBtn").on("click", function (e) {
+    $("#sendBtn").on("click", async function (e) {
         e.preventDefault();
         const message = $("#message").val();
-        hubConnection.invoke("Send", message);
-        
+
+        if (!message.trim())
+        return;
+
+        try {
+            await hubConnection.invoke("Send", message);
+            $("#message").val("");
+        }
+        catch (err) {
+            console.error(err);
+        }
     });
 
 
@@ -61,10 +88,10 @@ const hubConnection = new signalR.HubConnectionBuilder()
     $(document).on('click', ".remove", function(e) {
         e.preventDefault();
         var element = $(this)
-        // console.log(element.data('id'))
 
-        hubConnection.invoke("Remove", element.data('id'));
+        const id = element.data("id");
 
+        hubConnection.invoke("Remove", id).catch(console.error);
     }
     )
 
@@ -93,5 +120,10 @@ const hubConnection = new signalR.HubConnectionBuilder()
     });
 
 
-hubConnection.start();
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+            <text>
+                    hubConnection.start().catch(console.error);
+            </text>
+    }
 </script>
