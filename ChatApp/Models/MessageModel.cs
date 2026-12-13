@@ -1,12 +1,10 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
-
-namespace ChatApp.Models
+﻿namespace ChatApp.Models
 {
     public class MessageModel
     {
         public Guid Id { get; set; }
 
-        public Date Date { get; set; }
+        public DateTime Date { get; set; }
 
         public string User { get; set; }
 
